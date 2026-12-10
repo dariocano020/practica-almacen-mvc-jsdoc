@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: view/view.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: view/view.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * @file Vista encargada de manipular el DOM para mostrar los productos, importes y alertas de error.
+ * @author Darío Caño Molina
+ */
+
+/**
+ * Gestiona la representación visual del almacén en la página HTML.
+ * @class
+ */
+export class View {
+
+    /**
+     * Inicializa las referencias a los contenedores principales del DOM (`#messages`, `#total` y `#store tbody`).
+     */
+    constructor() {
+        /**
+         * Contenedor de mensajes y alertas para el usuario.
+         * @type {HTMLElement}
+         */
+        this.msg = document.getElementById('messages')
+
+        /**
+         * Elemento donde se muestra el importe total del almacén.
+         * @type {HTMLElement}
+         */
+        this.total = document.getElementById('total')
+
+        /**
+         * Cuerpo (`&lt;tbody>`) de la tabla de productos.
+         * @type {HTMLTableSectionElement}
+         */
+        this.table = document.getElementById('store').getElementsByTagName('tbody')[0]
+    }
+
+    /**
+     * Inserta una nueva fila al final de la tabla HTML con los datos del producto y sus botones de acción.
+     * @param {Product} prod - Instancia del producto a renderizar.
+     */
+    renderNewProduct(prod) {
+        let newRow = this.table.insertRow()
+        newRow.setAttribute('id', prod.getId)
+        newRow.insertCell().textContent = prod.getId
+        newRow.insertCell().textContent = prod.getName
+        newRow.insertCell().textContent = prod.getUnits
+        newRow.insertCell().textContent = Number(prod.getPrice).toFixed(2) + " €"
+        newRow.insertCell().textContent = prod.productImport().toFixed(2) + " €"
+
+        const actionsCell = newRow.insertCell()
+        actionsCell.className = "actions-cell"
+        actionsCell.innerHTML = `
+            &lt;button type="button" class="action-btn" data-action="up" title="Aumentar">⬆️&lt;/button>
+            &lt;button type="button" class="action-btn btn-down" data-action="down" title="Disminuir" ${prod.getUnits &lt;= 0 ? 'disabled' : ''}>⬇️&lt;/button>
+            &lt;button type="button" class="action-btn" data-action="edit" title="Editar">✏️&lt;/button>
+            &lt;button type="button" class="action-btn" data-action="delete" title="Eliminar">❌&lt;/button>
+        `
+    }
+
+    /**
+     * Elimina del DOM la fila de la tabla correspondiente al identificador del producto.
+     * @param {(number|string)} productId - Identificador del producto cuya fila se eliminará.
+     */
+    renderDelProduct(productId) {
+        const rowToDelete = document.getElementById(String(productId))
+
+        if (rowToDelete) {
+            rowToDelete.remove()
+        }
+    }
+
+    /**
+     * Actualiza en la fila del producto las celdas de unidades e importe y el estado del botón disminuir.
+     * @param {Product} prod - Producto con el stock actualizado.
+     */
+    renderChangeStock(prod) {
+        const row = document.getElementById(String(prod.getId))
+        if (row) {
+            row.cells[2].textContent = prod.getUnits
+            row.cells[4].textContent = prod.productImport().toFixed(2) + " €"
+            const btnDown = row.querySelector('.btn-down')
+            if (btnDown) {
+                btnDown.disabled = (prod.getUnits &lt;= 0)
+            }
+        }
+    }
+
+    /**
+     * Actualiza en el DOM los datos visibles de la fila de un producto editado.
+     * @param {Product} prod - Producto con sus propiedades modificadas.
+     */
+    renderEditProduct(prod) {
+        const row = document.getElementById(String(prod.getId))
+        if (row) {
+            row.cells[1].textContent = prod.getName
+            row.cells[2].textContent = prod.getUnits
+            row.cells[3].textContent = Number(prod.getPrice).toFixed(2) + " €"
+            row.cells[4].textContent = prod.productImport().toFixed(2) + " €"
+            const btnDown = row.querySelector('.btn-down')
+            if (btnDown) {
+                btnDown.disabled = (prod.getUnits &lt;= 0)
+            }
+        }
+    }
+
+    /**
+     * Muestra el importe total acumulado del almacén.
+     * @param {(string|number)} num - Importe total del almacén.
+     */
+    renderStoreImport(num) {
+        if (this.total) {
+            this.total.textContent = "Importe total del almacén: " + num + " €"
+        }
+    }
+
+    /**
+     * Crea y muestra una alerta Bootstrap de error cerrable dentro del contenedor `#messages`.
+     * @param {string} message - Texto descriptivo del error a mostrar.
+     * @returns {HTMLDivElement} El elemento `&lt;div>` de la alerta creada.
+     */
+    renderErrorMessage(message) {
+        const errorDiv = document.createElement('div')
+        errorDiv.className = 'col-sm-12 alert alert-danger alert-dismissible fade show my-2'
+        errorDiv.innerHTML = `
+            &lt;span>${message}&lt;/span>
+            &lt;button type="button" class="btn-close" aria-label="Close">&lt;/button>
+        `
+        const closeBtn = errorDiv.querySelector('.btn-close')
+        closeBtn.addEventListener('click', () => {
+            errorDiv.remove()
+        })
+        this.msg.append(errorDiv)
+        return errorDiv
+    }
+
+    /**
+     * Muestra un mensaje de error temporal que desaparece automáticamente tras 3 segundos.
+     * @param {string} message - Texto descriptivo del error a mostrar.
+     */
+    renderErrorMessageTemporal(message) {
+        const errorDiv = this.renderErrorMessage(message)
+        setTimeout(() => {
+            if (errorDiv &amp;&amp; errorDiv.parentNode) {
+                errorDiv.remove()
+            }
+        }, 3000)
+    }
+
+    /**
+     * Alias de compatibilidad para {@link View#renderErrorMessageTemporal}.
+     * @param {string} message - Texto descriptivo del error a mostrar.
+     */
+    rederErrorMessageTemporal(message) {
+        this.renderErrorMessageTemporal(message)
+    }
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="Controller.html">Controller</a></li><li><a href="Product.html">Product</a></li><li><a href="Store.html">Store</a></li><li><a href="View.html">View</a></li></ul><h3>Global</h3><ul><li><a href="global.html#API_URL">API_URL</a></li><li><a href="global.html#addProducto">addProducto</a></li><li><a href="global.html#deleteProducto">deleteProducto</a></li><li><a href="global.html#editandoId">editandoId</a></li><li><a href="global.html#getProductos">getProductos</a></li><li><a href="global.html#limpiarErrores">limpiarErrores</a></li><li><a href="global.html#patchUnidades">patchUnidades</a></li><li><a href="global.html#storeApp">storeApp</a></li><li><a href="global.html#updateProducto">updateProducto</a></li><li><a href="global.html#validar">validar</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Dec 10 2026 09:27:07 GMT+0100 (Central European Standard Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica 04.1</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+    <style>
+        .actions-cell {
+            white-space: nowrap;
+        }
+
+        #store tbody tr .action-btn {
+            visibility: hidden;
+        }
+
+        #store tbody tr:hover .action-btn {
+            visibility: visible;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 0 4px;
+        }
+
+        .action-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.3;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body class="container">
+    <h1>Almacén F3</h1>
+
+    <div class="row">
+        <form action="" id="newProd" class="col border border-secondary m-3 p-3" novalidate>
+            <div class="form-group">
+                <h2>Nuevo producto</h2>
+
+                <div class="mb-2">
+                    <label for="newprod-id">Id: </label>
+                    <input type="text" class="form-control" id="newprod-id" disabled>
+                </div>
+
+                <div class="mb-2">
+                    <label for="newprod-cod">Código: </label>
+                    <input type="text" class="form-control" id="newprod-cod" name="cod" required pattern="[A-Z]{3}-[0-9]{4}">
+                    <div id="err-cod" class="error"></div>
+                </div>
+
+                <div class="mb-2">
+                    <label for="newprod-name">Nombre: </label>
+                    <input type="text" class="form-control" id="newprod-name" name="name" required minlength="5" maxlength="25">
+                    <div id="err-name" class="error"></div>
+                </div>
+
+                <div class="mb-2">
+                    <label for="newprod-uds">Unidades: </label>
+                    <input type="number" class="form-control" id="newprod-uds" name="units" required min="0" max="100" step="1">
+                    <div id="err-units" class="error"></div>
+                </div>
+
+                <div class="mb-2">
+                    <label for="newprod-price">Precio: </label>
+                    <input type="number" class="form-control" id="newprod-price" name="price" required min="0" max="999.99" step="0.01">
+                    <div id="err-price" class="error"></div>
+                </div>
+
+                <button type="submit" class="btn btn-default btn-primary my-2" id="newProd-add">Añadir</button>
+                <button type="reset" class="btn btn-secondary my-2" id="newProd-reset">Reset</button>
+            </div>
+        </form>
+    </div>
+
+    <table class="table table-striped" id="store">
+        <thead class="table-dark">
+            <tr>
+                <th>Id</th>
+                <th>Nombre</th>
+                <th>Uds.</th>
+                <th>Precio/u</th>
+                <th>Importe</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        </tbody>
+    </table>
+
+    <div id="total" class="fw-bold my-3"></div>
+    <div id="messages"></div>
+
+    <script type="module" src="index.js"></script>
+</body>
+
+</html>

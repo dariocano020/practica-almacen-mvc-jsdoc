@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: model/Store.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: model/Store.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>/**
+ * @file Modelo de negocio que define la clase {@link Store} encargada de gestionar los productos del almacén.
+ * @author Darío Caño Molina
+ */
+
+import { Product } from "./Product.js"
+
+/**
+ * Objeto con los datos de un producto recibido del formulario o de la API REST.
+ * @typedef {Object} DatosProducto
+ * @property {(number|string)} [id] - Identificador del producto.
+ * @property {(number|string)} [productId] - Identificador alternativo del producto.
+ * @property {string} [cod] - Código del producto (formato AAA-0000).
+ * @property {string} name - Nombre del producto.
+ * @property {number} price - Precio unitario del producto.
+ * @property {number} units - Cantidad de unidades en stock.
+ */
+
+/**
+ * Gestiona la colección de productos de un almacén y sus operaciones de negocio.
+ * @class
+ */
+export class Store {
+
+    /**
+     * Identificador del almacén.
+     * @type {number}
+     */
+    id = 0
+
+    /**
+     * Lista de productos registrados en el almacén.
+     * @type {Array&lt;Product>}
+     */
+    products = []
+
+    /**
+     * Último identificador numérico asignado automáticamente.
+     * @type {number}
+     */
+    lastProductId = 0
+
+    /**
+     * Crea una nueva instancia de {@link Store}.
+     * @param {number} id - Identificador único del almacén.
+     */
+    constructor(id) {
+        this.id = id
+        this.products = []
+        this.lastProductId = 0
+    }
+
+    /**
+     * Obtiene el identificador del almacén.
+     * @returns {number} Identificador del almacén.
+     */
+    get getId() {
+        return this.id
+    }
+
+    /**
+     * Obtiene el listado completo de productos del almacén.
+     * @returns {Array&lt;Product>} Array de instancias {@link Product}.
+     */
+    get getProducts() {
+        return this.products
+    }
+
+    /**
+     * Modifica el identificador del almacén.
+     * @param {number} id - Nuevo identificador.
+     */
+    set setId(id) {
+        this.id = id
+    }
+
+    /**
+     * Busca un producto en el almacén por su identificador.
+     * @param {(number|string)} productId - Identificador del producto a buscar.
+     * @returns {(Product|undefined)} El producto encontrado o `undefined` si no existe.
+     */
+    findProduct(productId) {
+        return this.products.find(product => String(product.id) === String(productId))
+    }
+
+    /**
+     * Crea un nuevo {@link Product} y lo añade a la lista del almacén.
+     * @param {string} name - Nombre del producto.
+     * @param {number} price - Precio unitario.
+     * @param {number} [units=0] - Unidades iniciales.
+     * @param {string} [cod=''] - Código del producto.
+     * @param {(number|string|null)} [id=null] - Identificador opcional asignado por el servidor.
+     * @returns {Product} La instancia de producto recién añadida.
+     */
+    addProduct(name, price, units = 0, cod = '', id = null) {
+        let nuevoId
+        if (id !== null &amp;&amp; id !== undefined &amp;&amp; id !== '') {
+            const numId = Number(id)
+            if (!Number.isNaN(numId)) {
+                nuevoId = numId
+                if (numId > this.lastProductId) {
+                    this.lastProductId = numId
+                }
+            } else {
+                nuevoId = id
+            }
+        } else {
+            nuevoId = ++this.lastProductId
+        }
+
+        const newProduct = new Product(nuevoId, name, price, units, cod)
+        this.products.push(newProduct)
+        return newProduct
+    }
+
+    /**
+     * Elimina un producto del almacén a partir de su identificador.
+     * @param {(number|string)} productId - Identificador del producto a eliminar.
+     * @returns {(Array&lt;Product>|null)} Array con el producto eliminado o `null` si no se encontró.
+     */
+    delProduct(productId) {
+        const index = this.products.findIndex(p => String(p.id) === String(productId))
+        if (index !== -1) {
+            return this.products.splice(index, 1)
+        }
+        return null
+    }
+
+    /**
+     * Modifica las unidades en stock de un producto existente.
+     * @param {(number|string)} productId - Identificador del producto.
+     * @param {number} amount - Cantidad a incrementar o decrementar.
+     * @returns {(Product|null)} El producto actualizado o `null` si no existe o el stock sería negativo.
+     */
+    changeProductUnits(productId, amount) {
+        const productToChange = this.findProduct(productId)
+        if (productToChange &amp;&amp; productToChange.changeUnits(amount)) {
+            return productToChange
+        }
+        return null
+    }
+
+    /**
+     * Actualiza los campos de un producto existente en el almacén.
+     * @param {DatosProducto} productData - Objeto con el `id` y las propiedades a modificar.
+     * @returns {(Product|null)} El producto modificado o `null` si no existe.
+     */
+    changeProduct(productData) {
+        const rawId = productData.id ?? productData.productId
+        const prod = this.findProduct(rawId)
+        if (prod) {
+            if (productData.cod !== undefined) prod.cod = productData.cod
+            if (productData.name !== undefined) prod.name = productData.name
+            if (productData.price !== undefined) prod.price = Number(productData.price)
+            if (productData.units !== undefined) prod.units = Number(productData.units)
+            return prod
+        }
+        return null
+    }
+
+    /**
+     * Calcula el importe económico total de todos los productos del almacén con 2 decimales.
+     * @returns {string} Importe total formateado con dos decimales.
+     */
+    totalImport() {
+        return this.products.reduce((sum, product) => sum + product.productImport(), 0).toFixed(2)
+    }
+
+    /**
+     * Filtra los productos cuyo stock es inferior al número de unidades indicado.
+     * @param {number} numUnits - Umbral de unidades.
+     * @returns {Array&lt;Product>} Productos con menos unidades que `numUnits`.
+     */
+    underStock(numUnits) {
+        return this.products.filter(product => product.units &lt; numUnits)
+    }
+
+    /**
+     * Devuelve una copia de los productos ordenada de mayor a menor número de unidades.
+     * @returns {Array&lt;Product>} Array de productos ordenado por stock descendente.
+     */
+    orderByUnits() {
+        const arrayOrderByUnits = [...this.products]
+        return arrayOrderByUnits.sort((prod1, prod2) => prod2.getUnits - prod1.getUnits)
+    }
+
+    /**
+     * Devuelve una copia de los productos ordenada alfabéticamente por nombre.
+     * @returns {Array&lt;Product>} Array de productos ordenado alfabéticamente.
+     */
+    orderByName() {
+        const arrayOrderByName = [...this.products]
+        return arrayOrderByName.sort((prod1, prod2) => prod1.getName.localeCompare(prod2.getName))
+    }
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="Controller.html">Controller</a></li><li><a href="Product.html">Product</a></li><li><a href="Store.html">Store</a></li><li><a href="View.html">View</a></li></ul><h3>Global</h3><ul><li><a href="global.html#API_URL">API_URL</a></li><li><a href="global.html#addProducto">addProducto</a></li><li><a href="global.html#deleteProducto">deleteProducto</a></li><li><a href="global.html#editandoId">editandoId</a></li><li><a href="global.html#getProductos">getProductos</a></li><li><a href="global.html#limpiarErrores">limpiarErrores</a></li><li><a href="global.html#patchUnidades">patchUnidades</a></li><li><a href="global.html#storeApp">storeApp</a></li><li><a href="global.html#updateProducto">updateProducto</a></li><li><a href="global.html#validar">validar</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Thu Dec 10 2026 09:27:07 GMT+0100 (Central European Standard Time)
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

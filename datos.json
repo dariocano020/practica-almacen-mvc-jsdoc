@@ -1,0 +1,32 @@
+{
+  "productos": [
+    {
+      "id": 1,
+      "cod": "INF-0001",
+      "name": "Portátil Acer",
+      "price": 599.99,
+      "units": 3
+    },
+    {
+      "id": 2,
+      "cod": "INF-0002",
+      "name": "Aspiradora Dyson",
+      "price": 799.99,
+      "units": 0
+    },
+    {
+      "id": 3,
+      "cod": "VID-0003",
+      "name": "Nintendo Switch 2",
+      "price": 459.99,
+      "units": 2
+    },
+    {
+      "id": 4,
+      "cod": "VID-0004",
+      "name": "PS 2",
+      "price": 359.99,
+      "units": 2
+    }
+  ]
+}

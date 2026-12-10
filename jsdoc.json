@@ -1,0 +1,29 @@
+{
+  "source": {
+    "include": [
+      "index.js",
+      "model",
+      "view",
+      "controller",
+      "server"
+    ],
+    "includePattern": ".+\\.js(doc|x)?$",
+    "excludePattern": "(node_modules|docs)"
+  },
+  "plugins": [
+    "plugins/markdown"
+  ],
+  "templates": {
+    "cleverLinks": false,
+    "monospaceLinks": false,
+    "default": {
+      "outputSourceFiles": true
+    }
+  },
+  "opts": {
+    "destination": "./docs",
+    "encoding": "utf8",
+    "recurse": true,
+    "readme": "./README.md"
+  }
+}
